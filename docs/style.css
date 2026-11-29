@@ -1,3 +1,24 @@
+@font-face {
+  font-family:'Source Sans 3';
+  src:url('assets/fonts/source-sans-3.woff2') format('woff2');
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+@font-face {
+  font-family:'Instrument Serif';
+  src:url('assets/fonts/instrument-serif-italic.woff2') format('woff2');
+  font-style:italic;
+  font-weight:400;
+  font-display:swap;
+}
+@font-face {
+  font-family:'Instrument Serif';
+  src:url('assets/fonts/instrument-serif.woff2') format('woff2');
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
 :root {
   color-scheme: light;
   --ink: #10262b;
@@ -225,3 +246,25 @@ button,input { font-family:inherit; }
 .course-marks { list-style:none; margin:.8rem 0 0; padding:0; max-width:31rem; }
 .course-marks li { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; padding:.3rem 0; border-bottom:1px solid var(--line); font-size:.94rem; }
 .course-marks strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+.about-grid h2, .experience-projects h2, .experience-projects .project-story h3 {
+  font-family:'Instrument Serif', Georgia, serif;
+  letter-spacing:-.025em;
+}
+.about-grid h2, .experience-projects .project-story h3 { font-style:italic; }
+.about-grid p, .experience-projects .project-story > p:not(.eyebrow) {
+  font-family:'Source Sans 3', var(--sans);
+}
+.about-grid p:first-child {
+  color:#faf3e9;
+  font:400 clamp(1.65rem,1.28rem + 1.08vw,2.3rem)/1.27 'Instrument Serif',Georgia,serif;
+  margin-bottom:1.1em;
+}
+.practice-list {
+  padding-inline-start:1.2em;
+  margin:.7rem 0 0;
+  color:var(--muted);
+}
+.practice-list li { padding-inline-start:.22em; }
+.practice-list li + li { margin-top:.25em; }
+.practice-list li::marker { color:#91562f; }

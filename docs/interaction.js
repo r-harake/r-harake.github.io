@@ -11,13 +11,8 @@ function wireGroup(key, update) {
     });
   }
 }
-const pieroViewNotes = {
-  Profile: 'The cabin windows make the proportions easier to read in profile. On the Piero Jet I, the short row sits close behind the cockpit. On the Piero Jet III, the window line continues farther back before the fuselage narrows toward the tail.',
-  Wing: 'The wings taper from a broad root to a slender, upturned tip on both the Piero Jet I and Piero Jet III. The three-quarter view shows how each wing meets the curved side of the fuselage.',
-  Tail: 'The rear view brings the engine layout into focus. The Piero Jet I has one exhaust on the fuselage centerline. On the Piero Jet III, two separate nacelles leave the centerline clear below the T-tail.'
-};
 wireGroup('angle', angle => {
-  document.querySelector('#piero-view-note').textContent = pieroViewNotes[angle];
+  for (const note of document.querySelectorAll('[data-view-note]')) note.hidden = note.dataset.viewNote !== angle;
   for (const img of document.querySelectorAll('[data-angle-image]')) img.hidden = img.dataset.angleImage !== angle;
 });
 
