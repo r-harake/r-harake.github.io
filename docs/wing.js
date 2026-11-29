@@ -22,6 +22,13 @@
   let mach, angle, radians, cosine, sine, blend, incidence;
   let data, playing = !reduced.matches, visible = true, request = 0, clock = 0, last = 0;
   let probe = null, width = 1, height = 1;
+  const radius = .032; // Chord lengths.
+  const reach = 5 * radius;
+  let cylinder = null, probeDirty = false;
+  let nearbyPaths = [];
+  const patch = document.createElement('canvas');
+  const patchCtx = patch.getContext('2d');
+  let patchX = 0, patchY = 0;
   const xrange = 1.85, yrange = xrange / 2;
   const left = -.33, top = .48;
   function smooth(v) {const t=clamp(v,0,1);return t*t*(3-2*t);}
@@ -64,19 +71,57 @@
     const stronger=1+Math.max(0,mach-.729)*1.5;
     return benchmark*(benchmark<0?stronger:1)-loading;
   }
+  function writePixel(img, offset, value) {
+    const normalized=clamp((value+2)/3,0,1);
+    const band=Math.round(normalized*36)/36;
+    const rgb=mach?lut[Math.round(mix(normalized,band,.83)*127)]:[104,132,133];
+    for(let c=0;c<3;c++) img.data[offset+c]=rgb[c];
+    img.data[offset+3]=255;
+  }
   function updateRaster() {
     const w=field.width,h=field.height,img=raster.createImageData(w,h);
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
       const [x,y]=toBody((i+.5)/w,(j+.5)/h);
-      const value=mach?cp(x,y):0;
-      const normalized=clamp((value+2)/3,0,1);
-      const band=clamp(Math.round(normalized*36)/36,0,1);
-      const rgb=mach?lut[Math.round(mix(normalized,band,.83)*127)]:[104,132,133];
-      const p=(j*w+i)*4;
-      for(let c=0;c<3;c++)img.data[p+c]=rgb[c];
-      img.data[p+3]=255;
+      writePixel(img,(j*w+i)*4,mach?cp(x,y):0);
     }
     raster.putImageData(img,0,0);
+  }
+  function baseVelocity(x,y) {
+    const sx=mappedX(x,y);
+    const u=mix(sample(x,y,1,0),sample(sx,y,1,200),blend)*2.7/255;
+    const v=mix(sample(x,y,2,0),sample(sx,y,2,200),blend)*1.7/255-.85;
+    return [u,v+u*Math.tan(incidence*Math.PI/180)];
+  }
+  // Potential flow around a circular cylinder. Fade the perturbation into the
+  // reference field over five radii so moving the pointer stays a local effect.
+  function aroundCylinder(x,y,u,v) {
+    const dx=x-cylinder.x,dy=y-cylinder.y,r2=dx*dx+dy*dy;
+    if(r2>=reach*reach) return [u,v];
+    const safe=Math.max(r2,radius*radius);
+    const strength=radius*radius/safe*(1-smooth((Math.sqrt(safe)/radius-2)/3));
+    const radial=(u*dx+v*dy)/safe;
+    return [u+strength*(u-2*radial*dx),v+strength*(v-2*radial*dy)];
+  }
+  function cylinderPressure(x,y) {
+    const {u,v}=cylinder;
+    const [du,dv]=aroundCylinder(x,y,u,v);
+    return cp(x,y)+.32*(u*u+v*v-du*du-dv*dv);
+  }
+  function updatePatch() {
+    const w=field.width,h=field.height;
+    const extent=Math.ceil(reach*w/xrange)+1;
+    patchX=Math.max(0,Math.floor(probe[0]*w)-extent);
+    patchY=Math.max(0,Math.floor(probe[1]*h)-extent);
+    patch.width=Math.min(w-patchX,2*extent+1);
+    patch.height=Math.min(h-patchY,2*extent+1);
+    // Start with the unmodified field so the edge of the patch is seamless.
+    const img=raster.getImageData(patchX,patchY,patch.width,patch.height);
+    for(let j=0;j<img.height;j++)for(let i=0;i<img.width;i++){
+      const [x,y]=toBody((patchX+i+.5)/w,(patchY+j+.5)/h);
+      if((x-cylinder.x)**2+(y-cylinder.y)**2<reach*reach)
+        writePixel(img,(j*img.width+i)*4,cylinderPressure(x,y));
+    }
+    patchCtx.putImageData(img,0,0);
   }
   function outline() {
     ctx.beginPath();
@@ -85,49 +130,110 @@
     ctx.closePath();ctx.fillStyle='#e9e8dd';ctx.fill();ctx.lineWidth=1.1;ctx.strokeStyle='#243841';ctx.stroke();
   }
   let paths=[];
+  function velocity(x,y) {
+    const [u,v]=baseVelocity(x,y);
+    return cylinder?aroundCylinder(x,y,u,v):[u,v];
+  }
+  function blocked(x,y) {
+    return solid(x,y) || (cylinder && Math.hypot(x-cylinder.x,y-cylinder.y)<radius);
+  }
+  function trace(x,y,endX) {
+    const line=[];
+    for(let i=0;i<430 && x<endX && !blocked(x,y);i++){
+      line.push([x,y]);
+      const local=cylinder && Math.hypot(x-cylinder.x,y-cylinder.y)<reach;
+      const step=local?radius/7:.018;
+      const [u,v]=velocity(x,y);
+      const k=.5*step/Math.max(.015,Math.hypot(u,v));
+      const mx=x+k*u,my=y+k*v;
+      if(blocked(mx,my)) break;
+      const [um,vm]=velocity(mx,my);
+      const scale=step/Math.max(.015,Math.hypot(um,vm));
+      x+=scale*um; y+=scale*vm;
+    }
+    return line;
+  }
   function buildPaths() {
-    paths=[];
+    paths=[]; nearbyPaths=[];
     if(!mach)return;
-    // Integrate evenly spaced traces in the velocity field, using chord coordinates.
-    for(let i=0;i<16;i++) {
-      let x=-.65, y=(i-7.3)*.050;
-      const path=[];
-      for(let j=0;j<143 && x<=1.8;j++) {
-        if(solid(x,y))break;
-        path.push([x,y]);
-        const sx=mappedX(x,y);
-        const u=mix(sample(x,y,1,0),sample(sx,y,1,200),blend)*2.7/255;
-        const v=mix(sample(x,y,2,0),sample(sx,y,2,200),blend)*1.7/255-.85;
-        const dx=.018;
-        y+=dx*(v/Math.max(.18,u)+Math.tan(incidence*Math.PI/180));
-        x+=dx;
-      }
-      if(path.length>3)paths.push(path);
+    for(let i=0;i<21;i++) paths.push(trace(-.65,(i-10)*.052,1.8));
+    if(!cylinder)return;
+    const {x,y,u,v}=cylinder;
+    const speed=Math.max(.01,Math.hypot(u,v));
+    for(const fraction of [-1.7,-.85,-.32,.32,.85,1.7]){
+      const offset=radius*fraction;
+      nearbyPaths.push(trace(x-(reach*u+offset*v)/speed,
+                             y+(-reach*v+offset*u)/speed,x+reach));
     }
   }
   function paint() {
     ctx.drawImage(field,0,0,width,height);
+    if(cylinder && mach) {
+      const sx=width/field.width,sy=height/field.height;
+      ctx.drawImage(patch,patchX*sx,patchY*sy,patch.width*sx,patch.height*sy);
+      const [cx,cy]=screen(cylinder.x,cylinder.y);
+      const fade=ctx.createRadialGradient(cx,cy,0,cx,cy,reach*width/xrange);
+      fade.addColorStop(0,'rgba(20,59,67,.55)');
+      fade.addColorStop(.55,'rgba(20,59,67,.42)');
+      fade.addColorStop(1,'rgba(20,59,67,0)');
+      ctx.strokeStyle=fade;ctx.lineWidth=1;
+      for(const line of nearbyPaths){
+        ctx.beginPath();
+        line.forEach(([x,y],i)=>{const [px,py]=screen(x,y);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+        ctx.stroke();
+      }
+    }
     ctx.lineWidth=1.05;ctx.strokeStyle='rgba(26,58,70,.58)';
     for(let i=0;i<paths.length;i++) {
       const line=paths[i];
+      if(line.length<2)continue;
       for(let k=0;k<4;k++){
         const progress=(clock/5+i*.117+k*.25)%1;
         const index=Math.floor(progress*(line.length-1));
         ctx.beginPath();ctx.moveTo(...screen(...line[index]));
-        ctx.lineTo(...screen(...line[Math.min(line.length-1,index+2)]));ctx.stroke();
+        for(let n=index+1;n<=Math.min(line.length-1,index+2);n++)ctx.lineTo(...screen(...line[n]));
+        ctx.stroke();
       }
     }
     outline();
-    if(probe){
-      ctx.strokeStyle='#243841';ctx.lineWidth=1.4;ctx.beginPath();
-      ctx.arc(probe[0]*width,probe[1]*height,4,0,Math.PI*2);ctx.stroke();
+    if(cylinder){
+      ctx.beginPath();ctx.arc(...screen(cylinder.x,cylinder.y),radius*width/xrange,0,Math.PI*2);
+      ctx.fillStyle='#32454b';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#faf3de';ctx.stroke();
     }
   }
-  function showProbe() {
-    const out=$('#aero-probe');
-    if(!probe){out.textContent='Point or tap in the flow to inspect pressure.';return;}
-    const [x,y]=toBody(...probe);
-    out.textContent=solid(x,y)?'Inside the airfoil':mach?'Local Cp '+cp(x,y).toFixed(2):'Still air · Cp undefined';
+  function overlapsFoil(x,y) {
+    if(solid(x,y))return true;
+    for(let i=1;i<profile.length;i++){
+      const a=profile[i-1],b=profile[i];
+      if(x<a[0]-radius||x>b[0]+radius)continue;
+      for(const side of [1,2]){
+        const dx=b[0]-a[0],dy=b[side]-a[side];
+        const t=clamp(((x-a[0])*dx+(y-a[side])*dy)/(dx*dx+dy*dy),0,1);
+        if(Math.hypot(x-a[0]-t*dx,y-a[side]-t*dy)<=radius)return true;
+      }
+    }
+    return false;
+  }
+  function updateProbe() {
+    probeDirty=false;
+    cylinder=null;
+    let message='Move or tap in the flow to place a small cylinder.';
+    if(probe){
+      const [x,y]=toBody(...probe);
+      if(overlapsFoil(x,y)) message='Move the cylinder clear of the airfoil.';
+      else {
+        const [u,v]=baseVelocity(x,y);
+        cylinder={x,y,u,v};
+        if(mach){
+          updatePatch();
+          const speed=Math.max(.001,Math.hypot(u,v));
+          const front=cylinderPressure(x-radius*u/speed,y-radius*v/speed);
+          message='Upstream face · estimated Cp '+front.toFixed(2);
+        }else message='Still air · Cp undefined';
+      }
+    }
+    $('#aero-probe').textContent=message;
+    buildPaths();
   }
   function frame(now){
     request=0;
@@ -136,6 +242,7 @@
       clock+=Math.min(.05,(now-(last||now))/1000)*mach/.729;
       last=now;
     }
+    if(probeDirty) updateProbe();
     paint(); if(playing && mach) schedule();
   }
   function schedule(){if(!request && visible && !document.hidden)request=requestAnimationFrame(frame);}
@@ -145,7 +252,7 @@
     blend=smooth((mach-.54)/(.729-.54));incidence=angle-2.31*blend;
     $('#aero-mach-out').value=mach.toFixed(3);$('#aero-alpha-out').value=angle.toFixed(2)+'°';
     $('#aero-motion').disabled=!mach;$('#aero-motion').textContent=!mach?'Still air':playing?'Pause traces':'Play traces';
-    updateRaster();buildPaths();showProbe();schedule();
+    updateRaster();probeDirty=true;schedule();
   }
   function resize(){
     const box=canvas.parentElement.getBoundingClientRect();
@@ -167,10 +274,23 @@
     function point(event){
       const r=canvas.getBoundingClientRect();
       probe=[clamp((event.clientX-r.left)/r.width,0,1),clamp((event.clientY-r.top)/r.height,0,1)];
-      showProbe();schedule();
+      probeDirty=true;schedule();
     }
     canvas.addEventListener('pointermove',point);canvas.addEventListener('pointerdown',point);
-    canvas.addEventListener('pointerleave',()=>{probe=null;showProbe();schedule();});
+    function clearProbe(){probe=null;probeDirty=true;schedule();}
+    canvas.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')clearProbe();});
+    canvas.addEventListener('pointercancel',clearProbe);
+    canvas.addEventListener('blur',clearProbe);
+    canvas.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){clearProbe();return;}
+      const steps={ArrowUp:[0,-.035],ArrowDown:[0,.035],ArrowLeft:[-.018,0],ArrowRight:[.018,0]};
+      const step=steps[event.key];
+      if(!step)return;
+      event.preventDefault();
+      const [x,y]=probe||[.36,.3];
+      probe=[clamp(x+step[0],0,1),clamp(y+step[1],0,1)];
+      probeDirty=true;schedule();
+    });
     new ResizeObserver(resize).observe(canvas.parentElement);
     new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=0;if(visible)schedule();}).observe(canvas);
     document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)schedule();});
