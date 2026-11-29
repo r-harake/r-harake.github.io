@@ -144,8 +144,6 @@
     radians=angle*Math.PI/180;cosine=Math.cos(radians);sine=Math.sin(radians);
     blend=smooth((mach-.54)/(.729-.54));incidence=angle-2.31*blend;
     $('#aero-mach-out').value=mach.toFixed(3);$('#aero-alpha-out').value=angle.toFixed(2)+'°';
-    const regime=!mach?'Still air':mach===.729 && angle===2.31?'Transonic reference':mach===.30 && angle===0?'Subsonic reference':'Illustrative field';
-    $('#aero-regime').textContent=regime;
     $('#aero-motion').disabled=!mach;$('#aero-motion').textContent=!mach?'Still air':playing?'Pause traces':'Play traces';
     updateRaster();buildPaths();showProbe();schedule();
   }

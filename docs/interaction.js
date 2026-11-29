@@ -12,9 +12,9 @@ function wireGroup(key, update) {
   }
 }
 const pieroViewNotes = {
-  Profile: 'Follow the upper fuselage from the cockpit to the tail. The Jet I’s intake sits close to the fuselage, while the Jet III’s engine nacelles stand clear of the cabin sides.',
-  Wing: 'From this angle you can trace each wing from its root to its upturned tip. Look above the wing roots to see how the Jet III’s two separate engine inlets frame the rear fuselage.',
-  Tail: 'Both aircraft carry the horizontal tailplane at the top of the fin. Below it, the Jet I has a single central exhaust. The Jet III’s exhausts sit on either side of the rear fuselage.'
+  Profile: 'The cabin windows make the proportions easier to read in profile. On the Piero Jet I, the short row sits close behind the cockpit. On the Piero Jet III, the window line continues farther back before the fuselage narrows toward the tail.',
+  Wing: 'The wings taper from a broad root to a slender, upturned tip on both the Piero Jet I and Piero Jet III. The three-quarter view shows how each wing meets the curved side of the fuselage.',
+  Tail: 'The rear view brings the engine layout into focus. The Piero Jet I has one exhaust on the fuselage centerline. On the Piero Jet III, two separate nacelles leave the centerline clear below the T-tail.'
 };
 wireGroup('angle', angle => {
   document.querySelector('#piero-view-note').textContent = pieroViewNotes[angle];
@@ -34,46 +34,36 @@ paperSearch.addEventListener('input', () => {
   document.querySelector('#paper-total').textContent = matches.length === 1 ? '1 publication' : matches.length + ' publications';
 });
 
+// Each clip combines two simultaneous crops of the same simulation frames.
 function mountVorticityViewer() {
   const viewer = document.querySelector('.vorticity-viewer');
-  const film = viewer.querySelector('.vorticity-film');
-  const links = Array.from(viewer.querySelectorAll('[data-vorticity-view]'));
-  let pending = null;
-  let readyListener;
-
-  for (const link of links) {
-    link.addEventListener('click', event => {
+  const film = viewer.querySelector('video');
+  const choices = viewer.querySelectorAll('[data-vorticity-view]');
+  let pending;
+  let onReady;
+  for (const choice of choices) {
+    choice.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (link.getAttribute('aria-current') === 'true') return;
-      // All three crops have the same time base. Retain the instant and play state even on rapid switches.
-      const state = pending || {time: film.currentTime, playing: !film.paused && !film.ended};
-      pending = state;
-      if (readyListener) film.removeEventListener('loadedmetadata', readyListener);
+      if (choice.getAttribute('aria-current') === 'true') return;
+      pending ??= {time: film.currentTime, play: !film.paused || film.readyState === 0};
+      if (onReady) film.removeEventListener('loadedmetadata', onReady);
+      for (const link of choices) link.removeAttribute('aria-current');
+      choice.setAttribute('aria-current', 'true');
+      film.autoplay = pending.play;
       film.pause();
-      for (const option of links) option.removeAttribute('aria-current');
-      link.setAttribute('aria-current', 'true');
-      const wholeWing = link === links[0];
-      film.classList.toggle('section-view', !wholeWing);
-      film.setAttribute('aria-label', wholeWing ? '3D view of the flapping-wing simulation' : 'Spanwise vorticity at ' + link.textContent);
       film.removeAttribute('poster');
-      readyListener = () => {
-        film.currentTime = Math.min(state.time, film.duration);
+      film.setAttribute('aria-label', 'Flapping wing beside vorticity at ' + choice.textContent);
+      onReady = () => {
+        film.currentTime = Math.min(pending.time, film.duration);
+        if (pending.play) film.play().catch(() => {});
         pending = null;
-        if (state.playing && viewer.open) film.play().catch(() => {});
       };
-      film.addEventListener('loadedmetadata', readyListener, {once:true});
-      film.preload = 'auto';
-      film.src = link.getAttribute('href');
+      film.addEventListener('loadedmetadata', onReady, {once:true});
+      film.src = choice.getAttribute('href');
       film.load();
     });
   }
-  viewer.addEventListener('toggle', () => {
-    if (!viewer.open) {
-      if (pending) pending.playing = false;
-      film.pause();
-    }
-  });
 }
 mountVorticityViewer();
 
@@ -90,7 +80,7 @@ mountVorticityViewer();
   const buttons = viewer.querySelectorAll('.heat-switch button');
   const templates = viewer.querySelector('#heat-cases').content;
   const values = {
-    isotherm: [1000, 10000, 100000, 1000000],
+    isotherm: [200000, 400000, 600000, 800000],
     streamline: [200000, 400000, 600000, 800000]
   };
   const descriptions = {
@@ -141,3 +131,11 @@ mountVorticityViewer();
   viewer.querySelector('.heat-switch').hidden = false;
   viewer.querySelector('.heat-adjust').hidden = false;
 })();
+
+const aircraftPhotos = document.querySelectorAll('[data-airframe-photo]');
+function showAirframe(index) {
+  for (const figure of aircraftPhotos) figure.hidden = figure.dataset.airframePhoto !== index;
+}
+document.querySelector('[data-aircraft-picker]').hidden = false;
+showAirframe('0');
+wireGroup('airframe', showAirframe);
