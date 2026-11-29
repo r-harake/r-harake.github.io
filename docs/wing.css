@@ -24,3 +24,7 @@
 .aero-method p { color:#c4d5d0; margin:.5rem 0 0; max-width:70ch; }
 .aero-method a { color:#f1c799; }
 @media(max-width:480px){.aero-stage{aspect-ratio:1.65}.aero-variables label{font-size:.85rem}.aero-status{font-size:.75rem}}
+.aero-stage {aspect-ratio:2; margin:.5rem 0 .65rem; border-radius:3px; background:#264142;}
+#aero-field,#aero-field:active {cursor:crosshair;}
+.aero-ramp {background:linear-gradient(90deg,#27266c,#3857a5,#2d96bc,#51c8b3,#a6dba7,#f4d385,#dc7658);}
+.aero-status {max-width:100%;}

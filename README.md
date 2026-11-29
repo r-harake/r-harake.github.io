@@ -10,6 +10,6 @@ The page layout is in `docs/style.css`, and the university project layouts are i
 
 ## Image and research credits
 
-The green-and-white wildfire UAV scenes are enhanced design renderings from the BSc project. The agricultural UAV cutaway illustrates the battery and electronics listed in the course report. Their positions in the render are illustrative. The composite valve rendering is based on the team’s closed-valve CAD assembly. Its original CAD and layup comparison figures appear alongside it. Piero supplied the Jet I and Jet III gallery views, with links to the original galleries beneath the images. The dragonfly image is an editorial illustration. The flapping wing and heated enclosure figures demonstrate motion and geometry.
+The green-and-white wildfire UAV scene is an enhanced design rendering from the BSc project. The agricultural UAV cutaway illustrates the battery and electronics listed in the course report. Their positions in the render are illustrative. The composite valve rendering is based on the team’s closed-valve CAD assembly. The report’s surface-ply comparison graph appears alongside it. Piero supplied the Jet I and Jet III gallery views, with links to the original galleries beneath the images. The dragonfly image is an editorial illustration. The flapping-wing videos show three synchronized crops of the supplied Re = 100 vorticity sequence. The enclosure viewer credits its sources beneath the plots.
 
-The wing viewer cites its experimental reference in the explanation beneath the controls. Journal and conference publication titles link to their records.
+The airfoil viewer cites its pressure-field references in the explanation beneath the controls. Journal and conference publication titles link to their records.
