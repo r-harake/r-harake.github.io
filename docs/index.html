@@ -8,17 +8,20 @@
 <title>Rawad Al Harake · Aeronautical Engineering</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css?v=d751179cb86b">
-<script defer src="interaction.js?v=65a758445fa3"></script>
+<script defer src="interaction.js?v=029e26318e24"></script>
 <link rel="stylesheet" href="wing.css?v=37726ad6efa8">
 <link rel="stylesheet" href="projects.css?v=ff3d112b3acb">
 <script defer src="wing.js?v=7a74f856042d"></script>
+<link rel="stylesheet" href="portfolio.css?v=e2eb1f9210b8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast" id="top">
+<div id="top" aria-hidden="true"></div>
+<header class="mast">
 <div class="wrap navbar">
 <a class="wordmark" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Rawad Al Harake</a>
-<nav aria-label="Main"><a href="#work">Projects</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#about">About</a><a class="nav-contact" href="#contact">Contact me</a></nav>
+<button class="nav-toggle" type="button" aria-label="Navigation menu" aria-expanded="false" aria-controls="main-navigation" hidden><span aria-hidden="true"></span></button>
+<nav id="main-navigation" aria-label="Main"><a href="#work">Projects</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#about">About</a><a class="nav-contact" href="#contact">Contact me</a></nav>
 </div>
 </header>
 <main id="main">
@@ -43,12 +46,7 @@
 </section>
 
 <section id="publications" class="papers section"><div class="wrap"><div class="section-head"><div><p class="eyebrow"><i class="rule"></i>Bibliography</p><h2>Selected publications</h2></div><p class="aside-copy">Co-authored research in heat transfer, thermal storage and building energy.</p></div>
-<div class="paper-search" hidden><label for="paper-search">Search publications</label><input id="paper-search" type="search" placeholder="Title, author or journal"><span id="paper-total" role="status"></span></div><ol class="paper-list">
-<li><span class="year">2026</span><div><h3><a href="https://doi.org/10.1016/j.ijft.2026.101669">Natural convection heat transfer from an eccentric circular cylinder inside a 45° tilted square enclosure</a></h3><p>M. Daaboul, R. Samrout, <strong>R. Harake</strong>, M. Sabat, C. Lahoud</p><p><i>International Journal of Thermofluids</i> · 35, 101669</p></div><span class="kind">Journal article</span></li>
-<li><span class="year">2026</span><div><h3><a href="https://doi.org/10.1108/MEQ-06-2025-0425">Performance assessment and numerical simulation of Beechwood solar drying in Lebanon: a parametric approach</a></h3><p>S. Youssef, C. B. Lahoud, M. Fatfat, <strong>R. Al Harake</strong></p><p><i>Management of Environmental Quality</i> · 37(3), 729–753</p></div><span class="kind">Journal article</span></li>
-<li><span class="year">2025</span><div><h3><a href="https://doi.org/10.3390/buildings15030464">Enhancing Energy Efficiency in Mediterranean Large-Scale Buildings: A Study on Mobilized Thermal-Energy-Storage Systems</a></h3><p>C. Lahoud, <strong>R. Harake</strong>, M. Fatfat, S. Bazi</p><p><i>Buildings</i> · 15(3), 464</p></div><span class="kind">Journal article</span></li>
-<li><span class="year">2025</span><div><h3><a href="https://doi.org/10.1109/REDEC65313.2025.11190241">Evaluating Optimal PCM Integration in Building Envelopes Across Lebanese Regions</a></h3><p>C. Lahoud, <strong>R. Harake</strong>, M. Fatfat, J. Harmouche, J. Kesserwani, S. Youssef</p><p><i>7th International Conference on Renewable Energy for Developing Countries</i> · REDEC</p></div><span class="kind">Conference paper</span></li>
-</ol></div></section>
+<div class="paper-search" hidden><label for="paper-search">Search publications</label><input id="paper-search" type="search" placeholder="Title, author or journal"><span id="paper-total" role="status"></span></div><div class="publication-years"><div class="publication-year"><h3 class="year" id="publications-2026">2026</h3><ol class="paper-list" aria-labelledby="publications-2026" role="list"><li class="paper-row paper-with-figure"><h4><a href="https://doi.org/10.1016/j.ijft.2026.101669">Natural convection heat transfer from an eccentric circular cylinder inside a 45° tilted square enclosure</a></h4><div class="paper-details"><p>M. Daaboul, R. Samrout, <strong>R. Harake</strong>, M. Sabat, C. Lahoud</p><div class="paper-citation"><p><i>International Journal of Thermofluids</i> · 35, 101669</p><span class="kind">Journal article</span></div></div><a href="#enclosure-case" class="publication-figure" aria-label="Explore the enclosure isotherm at Rayleigh number 600,000 and eccentricity 0.3"><img src="assets/fluent-isotherm-600000-3.webp" width="761" height="761" alt="" loading="lazy"></a></li><li class="paper-row"><h4><a href="https://doi.org/10.1108/MEQ-06-2025-0425">Performance assessment and numerical simulation of Beechwood solar drying in Lebanon: a parametric approach</a></h4><div class="paper-details"><p>S. Youssef, C. B. Lahoud, M. Fatfat, <strong>R. Al Harake</strong></p><div class="paper-citation"><p><i>Management of Environmental Quality</i> · 37(3), 729–753</p><span class="kind">Journal article</span></div></div></li></ol></div><div class="publication-year"><h3 class="year" id="publications-2025">2025</h3><ol class="paper-list" aria-labelledby="publications-2025" role="list"><li class="paper-row"><h4><a href="https://doi.org/10.3390/buildings15030464">Enhancing Energy Efficiency in Mediterranean Large-Scale Buildings: A Study on Mobilized Thermal-Energy-Storage Systems</a></h4><div class="paper-details"><p>C. Lahoud, <strong>R. Harake</strong>, M. Fatfat, S. Bazi</p><div class="paper-citation"><p><i>Buildings</i> · 15(3), 464</p><span class="kind">Journal article</span></div></div></li><li class="paper-row"><h4><a href="https://doi.org/10.1109/REDEC65313.2025.11190241">Evaluating Optimal PCM Integration in Building Envelopes Across Lebanese Regions</a></h4><div class="paper-details"><p>C. Lahoud, <strong>R. Harake</strong>, M. Fatfat, J. Harmouche, J. Kesserwani, S. Youssef</p><div class="paper-citation"><p><i>7th International Conference on Renewable Energy for Developing Countries</i> · REDEC</p><span class="kind">Conference paper</span></div></div></li></ol></div></div></div></section>
 
 <section id="work" class="wrap section university-projects" aria-labelledby="projects-title">
   <p class="eyebrow">University of Balamand</p>
@@ -69,7 +67,10 @@
   <article class="university-project" id="agricultural-uav">
     <div class="project-visual">
       <figure>
-        <img src="assets/agricultural-cutaway.webp" width="1400" height="953" loading="lazy" alt="Three-quarter cutaway render of the electric fixed-wing design with its transparent fuselage, internal frames and electronics.">
+        <div class="cutaway-pair">
+          <div class="cutaway-overview"><img src="assets/agricultural-cutaway.webp" width="1400" height="953" loading="lazy" alt="Three-quarter cutaway render of the electric fixed-wing design with its transparent fuselage, internal frames and electronics."></div>
+          <div class="cutaway-detail"><img src="assets/agricultural-cutaway.webp" width="1400" height="953" loading="lazy" alt="Magnified view of the same illustrative electronics bay inside the transparent fuselage."></div>
+        </div>
         <figcaption>CAD-based cutaway with an illustrative electronics layout.</figcaption>
       </figure>
     </div>
@@ -103,18 +104,32 @@
 <p class="aside-copy">How does the air respond when a wing reverses direction or a heat source moves closer to a wall? I use simulations to study those changes and CAD to shape the surfaces that guide the flow.</p></div>
 <div class="research-pair">
 <article class="study thesis-study">
-  <div class="thumb crop"><img loading="lazy" width="1536" height="1024" src="assets/dragonfly.webp" alt="Illustration of the fine veins in a dragonfly wing."></div>
-  <p class="eyebrow">MSc research · In progress</p>
-  <h3>Flapping wings and water-repellent surfaces</h3>
-  <p>My thesis asks whether a water-repellent surface can help an insect-scale flapping wing maintain lift when a droplet strikes it. I use OpenFOAM to study the vortex that develops along the wing’s leading edge and how it changes as the wing reverses direction. The dry-wing simulation below is my benchmark for investigating what happens when water reaches the surface.</p>
+  <div class="wing-intro">
+    <div class="wing-specimen"><img loading="lazy" width="1536" height="1024" src="assets/dragonfly.webp" alt="Illustration of the fine veins in a dragonfly wing."></div>
+    <div class="wing-heading"><p class="eyebrow">MSc research · In progress</p>
+  <h3>Flapping wings and water-repellent surfaces</h3></div>
+    <p>My thesis asks whether a water-repellent surface can help an insect-scale flapping wing maintain lift when a droplet strikes it. I use OpenFOAM to study the vortex that develops along the wing’s leading edge and how it changes as the wing reverses direction. The dry-wing simulation below is my benchmark for investigating what happens when water reaches the surface.</p>
+  </div>
   <div class="vorticity-viewer">
-    <div class="vorticity-bar"><span>Dry wing · Re = 100</span>
-      <div class="vorticity-views" role="group" aria-label="Cross-section beside the 3D wing">
+    <div class="wing-stage">
+      <div class="vorticity-bar">
+        <span>Dry wing · Re = 100</span>
+        <div class="wing-tools">
+          <div class="vorticity-views" role="group" aria-label="Cross-section beside the 3D wing">
         <a href="assets/flapping-pair-40.mp4" data-vorticity-view aria-current="true">40% span</a>
         <a href="assets/flapping-pair-80.mp4" data-vorticity-view>80% span</a>
       </div>
+          <button type="button" class="wing-expand" aria-label="Expand flapping-wing viewer" title="Expand flapping-wing viewer" aria-haspopup="dialog" aria-expanded="false" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path class="wing-enlarge-icon" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><path class="wing-close-icon" d="m6 6 12 12m0-12L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="wing-media">
+        <video class="vorticity-film" src="assets/flapping-pair-40.mp4" poster="assets/flapping-pair.webp" width="1190" height="380" autoplay loop muted playsinline controls controlslist="nofullscreen" aria-label="Flapping wing beside vorticity at 40% span"></video>
+        <canvas class="wing-section-frame" width="694" height="380" aria-hidden="true" hidden></canvas>
+      </div>
     </div>
-    <video class="vorticity-film" src="assets/flapping-pair-40.mp4" poster="assets/flapping-pair.webp" width="1190" height="380" autoplay loop muted playsinline controls aria-label="Flapping wing beside vorticity at 40% span"></video>
+    <dialog class="wing-dialog" aria-label="Expanded flapping-wing viewer"></dialog>
     <p class="small"><a href="https://doi.org/10.1017/jfm.2024.680">Li &amp; Nabawy’s flapping-wing benchmark</a></p>
   </div>
 </article>
@@ -122,21 +137,45 @@
   <div class="thumb"><img loading="lazy" width="720" height="387" src="assets/enclosure.webp" alt="Heated cylinder inside a tilted square enclosure."></div>
   <p class="eyebrow">Thermofluids · Published study</p><h3>Heat in a tilted enclosure</h3>
   <p>Where should a heated cylinder sit inside a cooled square? A practical example is the placement of a hot pipe inside a cooled duct, where the surrounding air carries heat to the walls by natural convection. I helped develop the CFD methodology and visualized how its position changed natural convection. The average Nusselt number varied nonlinearly as the cylinder moved.</p>
-  <details class="interactive-study heat-viewer"><summary>Explore the enclosure geometry</summary>
+  <details class="interactive-study heat-viewer" id="enclosure-case" open>
+    <summary>Explore the enclosure geometry</summary>
     <div class="research-demo">
       <p>Move the heated cylinder inside the tilted enclosure. As it approaches a corner, the gap between the cylinder and the cooled walls narrows.</p>
-      <div class="heat-switch seg" role="group" aria-label="Enclosure plot" hidden>
-        <button type="button" data-field="isotherm" aria-pressed="true">Isotherms</button>
-        <button type="button" data-field="streamline" aria-pressed="false">Streamlines</button>
+      <div class="heat-console">
+        <div class="heat-toolbar" hidden>
+          <div class="heat-switch" role="group" aria-label="Enclosure plot">
+            <button type="button" data-field="isotherm" aria-pressed="true">Isotherms</button>
+            <button type="button" data-field="streamline" aria-pressed="false">Streamlines</button>
+            <button type="button" data-field="compare" aria-pressed="false">Compare</button>
+          </div>
+          <button type="button" class="heat-expand" aria-label="Expand enclosure viewer" title="Expand enclosure viewer" aria-haspopup="dialog" aria-controls="heat-dialog" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></svg>
+          </button>
+        </div>
+        <div class="heat-adjust" hidden>
+          <div><label for="heat-ra">Rayleigh number <output for="heat-ra">200,000</output></label><input id="heat-ra" type="range" min="0" max="3" step="1" value="0" aria-valuetext="200,000"></div>
+          <div><label for="heat-ecc">Eccentricity <output for="heat-ecc">0.0</output></label><input id="heat-ecc" type="range" min="0" max="0.5" step="0.1" value="0" aria-valuetext="0.0"></div>
+        </div>
+        <div class="heat-figures">
+          <figure class="heat-field" data-plot="isotherm">
+            <div class="heat-paper"><img src="assets/fluent-isotherm-200000-0.webp" width="761" height="761" loading="lazy" alt="Temperature contours around a centered hot cylinder at Rayleigh number 200,000."></div>
+            <figcaption>Isotherms connect points at the same temperature.</figcaption>
+          </figure>
+          <figure class="heat-field" data-plot="streamline" hidden>
+            <div class="heat-paper"><img width="641" height="650" loading="lazy" alt=""></div>
+            <figcaption>Streamlines trace the direction of circulation around the cylinder.</figcaption>
+          </figure>
+        </div>
+        <div class="heat-casestrip" role="group" aria-label="Eccentricity at the selected Rayleigh number" hidden>
+          <button type="button" data-heat-case="0" aria-label="Eccentricity 0.0" aria-pressed="true"><img alt="" width="85" height="85" loading="lazy"><span>0.0</span></button>
+          <button type="button" data-heat-case="1" aria-label="Eccentricity 0.1" aria-pressed="false"><img alt="" width="85" height="85" loading="lazy"><span>0.1</span></button>
+          <button type="button" data-heat-case="2" aria-label="Eccentricity 0.2" aria-pressed="false"><img alt="" width="85" height="85" loading="lazy"><span>0.2</span></button>
+          <button type="button" data-heat-case="3" aria-label="Eccentricity 0.3" aria-pressed="false"><img alt="" width="85" height="85" loading="lazy"><span>0.3</span></button>
+          <button type="button" data-heat-case="4" aria-label="Eccentricity 0.4" aria-pressed="false"><img alt="" width="85" height="85" loading="lazy"><span>0.4</span></button>
+          <button type="button" data-heat-case="5" aria-label="Eccentricity 0.5" aria-pressed="false"><img alt="" width="85" height="85" loading="lazy"><span>0.5</span></button>
+        </div>
       </div>
-      <figure class="heat-plot">
-        <div class="heat-plate"><img class="heat-active" src="assets/fluent-isotherm-200000-0.webp" width="761" height="761" alt="Temperature contours around a centered hot cylinder at Rayleigh number 200,000."></div>
-        <figcaption id="heat-caption">Isotherms connect points at the same temperature.</figcaption>
-      </figure>
-      <div class="heat-adjust" hidden>
-        <label for="heat-ra">Rayleigh number <output for="heat-ra">200,000</output></label><input id="heat-ra" type="range" min="0" max="3" step="1" value="0" aria-valuetext="200,000">
-        <label for="heat-ecc">Eccentricity <output for="heat-ecc">0.0</output></label><input id="heat-ecc" type="range" min="0" max="0.5" step="0.1" value="0" aria-valuetext="0.0">
-      </div>
+      <dialog id="heat-dialog" class="heat-dialog" aria-label="Enclosure plot"></dialog>
       <template id="heat-cases">
         <img data-case="isotherm-0-0" src="assets/fluent-isotherm-200000-0.webp" alt="">
         <img data-case="isotherm-0-1" src="assets/fluent-isotherm-200000-1.webp" alt="">
@@ -191,7 +230,10 @@
   </details>
 </article>
 </div>
-<article class="piero-design"><div><p class="eyebrow">Aircraft design · Moving Terrain AG</p><h3>The Piero aircraft series</h3><p>I modeled the airfoil sections, wings and all exterior components of the Piero aircraft series in SolidWorks. I worked alongside CEO Stefan Piero Unzicker, refining the geometry over successive design iterations. The gallery shows how those surfaces come together on the Piero Jet I and Piero Jet III.</p><p><a href="https://piero.aero/">Visit Piero</a></p></div><div><div class="aircraft-views"><figure data-plane="i"><figcaption>Piero Jet I</figcaption><img src="assets/piero-profile.webp" alt="Piero Jet I, profile view from Piero’s gallery" data-angle-image="Profile"><img src="assets/piero-plan.webp" alt="Piero Jet I, wing view from Piero’s gallery" data-angle-image="Wing" hidden><img src="assets/piero-aft.webp" alt="Piero Jet I, tail view from Piero’s gallery" data-angle-image="Tail" hidden><a href="https://piero.aero/gallery/gallery-pji.html">© Piero · Gallery</a></figure><figure data-plane="iii"><figcaption>Piero Jet III</figcaption><img src="assets/piero-iii-profile.webp" alt="Piero Jet III, profile view from Piero’s gallery" data-angle-image="Profile"><img src="assets/piero-iii-wing.webp" alt="Piero Jet III, wing view from Piero’s gallery" data-angle-image="Wing" hidden><img src="assets/piero-iii-tail.webp" alt="Piero Jet III, tail view from Piero’s gallery" data-angle-image="Tail" hidden><a href="https://piero.aero/gallery/gallery-pjiii.html">© Piero · Gallery</a></figure></div><div class="seg" role="group" aria-label="Viewing angle"><button data-angle="Profile" aria-pressed="true">Profile</button><button data-angle="Wing" aria-pressed="false">Wing</button><button data-angle="Tail" aria-pressed="false">Tail</button></div><div id="piero-view-note" aria-live="polite"><p data-view-note="Profile">The Piero Jet I is designed to glide efficiently. The Piero Jet III is designed for high-altitude cruise.</p><p data-view-note="Wing" hidden>The Piero Jet I’s glider wing blends into a low-drag fuselage. On the Piero Jet III, large slats and flaps provide extra lift for landing.</p><p data-view-note="Tail" hidden>The Piero Jet I has downward-angled strakes behind the fuselage to help it handle icing conditions. The Piero Jet III uses a compact tail designed for stall resistance.</p></div></div></article>
+<article class="piero-design"><div class="piero-intro"><p class="eyebrow">Aircraft design · Moving Terrain AG</p><h3>The Piero aircraft series</h3><p>I modeled the airfoil sections, wings and all exterior components of the Piero aircraft series in SolidWorks. I worked alongside CEO Stefan Piero Unzicker, refining the geometry over successive design iterations. The gallery shows how those surfaces come together on the Piero Jet I and Piero Jet III.</p><p><a href="https://piero.aero/">Visit Piero</a></p></div><div class="piero-mount"><div class="piero-panel"><div class="piero-actions"><div class="seg" role="group" aria-label="Viewing angle"><button data-angle="Profile" aria-pressed="true">Profile</button><button data-angle="Wing" aria-pressed="false">Wing</button><button data-angle="Tail" aria-pressed="false">Tail</button></div><button type="button" class="piero-expand" aria-label="Expand aircraft comparison" title="Expand aircraft comparison" aria-haspopup="dialog" aria-controls="piero-compare-dialog" aria-expanded="false" hidden>
+      <svg class="piero-expand-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h5.5v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg>
+      <svg class="piero-close-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button></div><div class="aircraft-views"><figure data-plane="i"><figcaption>Piero Jet I</figcaption><img src="assets/piero-profile.webp" alt="Piero Jet I, profile view from Piero’s gallery" data-angle-image="Profile"><img src="assets/piero-plan.webp" alt="Piero Jet I, wing view from Piero’s gallery" data-angle-image="Wing" hidden><img src="assets/piero-aft.webp" alt="Piero Jet I, tail view from Piero’s gallery" data-angle-image="Tail" hidden><a href="https://piero.aero/gallery/gallery-pji.html">© Piero · Gallery</a></figure><figure data-plane="iii"><figcaption>Piero Jet III</figcaption><img src="assets/piero-iii-profile.webp" alt="Piero Jet III, profile view from Piero’s gallery" data-angle-image="Profile"><img src="assets/piero-iii-wing.webp" alt="Piero Jet III, wing view from Piero’s gallery" data-angle-image="Wing" hidden><img src="assets/piero-iii-tail.webp" alt="Piero Jet III, tail view from Piero’s gallery" data-angle-image="Tail" hidden><a href="https://piero.aero/gallery/gallery-pjiii.html">© Piero · Gallery</a></figure></div><div id="piero-view-note" aria-live="polite"><p data-view-note="Profile">The Piero Jet I is designed to glide efficiently. The Piero Jet III is designed for high-altitude cruise.</p><p data-view-note="Wing" hidden>The Piero Jet I’s glider wing blends into a low-drag fuselage. On the Piero Jet III, large slats and flaps provide extra lift for landing.</p><p data-view-note="Tail" hidden>The Piero Jet I has downward-angled strakes behind the fuselage to help it handle icing conditions. The Piero Jet III uses a compact tail designed for stall resistance.</p></div></div></div><dialog id="piero-compare-dialog" class="piero-dialog" aria-label="Piero Jet I and Piero Jet III comparison"></dialog></article>
 </div></section>
 
 

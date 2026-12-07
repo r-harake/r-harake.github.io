@@ -2,11 +2,17 @@
 
 The portfolio is a static website published by GitHub Pages from `docs/` on `main`. Open `docs/index.html` locally to review changes. The single-file `portfolio-preview.html` includes the styles, scripts and images for offline review.
 
+## Previous design and rollback
+
+[Review the previous design online](https://r-harake.github.io/archive/pre-redesign/) or [open its archived source on GitHub](https://github.com/r-harake/r-harake.github.io/tree/archive/before-figure-redesign-2026-12-08). The archive points to commit `dafd93f3200568f09a81fc91930bfd4144eb7ef8`, which GitHub Pages deployed before this redesign.
+
+To restore the previous site, use **Revert** on the merged redesign pull request and merge the resulting rollback pull request. The separate archive branch preserves the original source and standalone preview after a rollback. Keep the published `docs/archive/pre-redesign/` snapshot intact when updating the new site.
+
 ## Updating the portfolio
 
 Edit the text, project figures, publication entries and contact links in `docs/index.html`. Put public-ready, optimized images in `docs/assets/`. The portfolio uses image descriptions and captions to distinguish design renders, research illustrations and analysis results.
 
-The page layout is in `docs/style.css`, and the university project layouts are in `docs/projects.css`. The surface-pressure demonstration has its own `wing.js` and `wing.css`. The other page interactions live in `interaction.js`.
+The page layout is in `docs/style.css`, and the university project layouts are in `docs/projects.css`. The surface-pressure demonstration has its own `wing.js` and `wing.css`. The responsive navigation, publication rows, comparison viewers and project figures are styled in `docs/portfolio.css`. Their controls live in `docs/interaction.js`.
 
 ## Image and research credits
 
