@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="wing.css?v=37726ad6efa8">
 <link rel="stylesheet" href="projects.css?v=ff3d112b3acb">
 <script defer src="wing.js?v=7a74f856042d"></script>
-<link rel="stylesheet" href="portfolio.css?v=0a4ebdc39861">
+<link rel="stylesheet" href="portfolio.css?v=dd130137796e">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -74,7 +74,6 @@
       <figure>
         <a class="cutaway-link" href="assets/agricultural-equipment-detail.webp" aria-label="View the agricultural aircraft’s onboard equipment in detail">
           <img src="assets/agricultural-cad-cutaway.png" width="1268" height="785" loading="lazy" alt="CAD cutaway of the electric aircraft. From nose to tail, a 6S battery, a liquid-filled bay between the wing roots, two groups of avionics, and wiring to the tail controls.">
-          <span aria-hidden="true">View equipment detail</span>
         </a>
         <figcaption>CAD-based cutaway with an illustrative electronics layout.</figcaption>
       </figure>
@@ -100,8 +99,7 @@
 </section>
 
 <section id="research" class="research-band"><div class="wrap section">
-<div class="section-head"><div><p class="eyebrow"><i class="rule"></i>Research &amp; design</p><h2>Wings, air and heat</h2></div>
-<p class="aside-copy">How does the air respond when a wing reverses direction or a heat source moves closer to a wall? I use simulations to study those changes and CAD to shape the surfaces that guide the flow.</p></div>
+<div class="section-head"><div><p class="eyebrow"><i class="rule"></i>Research &amp; design</p><h2>Wings, air and heat</h2></div></div>
 <div class="research-pair">
 <article class="study thesis-study">
   <div class="wing-intro">
@@ -133,10 +131,15 @@
     <p class="small"><a href="https://doi.org/10.1017/jfm.2024.680">Li &amp; Nabawy’s flapping-wing benchmark</a></p>
   </div>
 </article>
-<article class="study">
-  <div class="thumb"><img loading="lazy" width="720" height="387" src="assets/enclosure.webp" alt="Heated cylinder inside a tilted square enclosure."></div>
+<article class="study enclosure-study" id="enclosure-study">
   <p class="eyebrow">Thermofluids · Published study</p><h3>Heat in a tilted enclosure</h3>
   <p>Where should a heated cylinder sit inside a cooled square? A practical example is the placement of a hot pipe inside a cooled duct, where the surrounding air carries heat to the walls by natural convection. I helped develop the CFD methodology and visualized how its position changed natural convection. The average Nusselt number varied nonlinearly as the cylinder moved.</p>
+  <figure class="enclosure-figure">
+    <a href="assets/enclosure-domain-figure1.png" aria-label="Open the enclosure schematic at its original size">
+      <img src="assets/enclosure-domain-figure1.png" width="615" height="433" loading="lazy" alt="A square enclosure tilted 45 degrees around a heated circular cylinder. Dashed circles mark positions above and below the center. All four walls are cooled, and gravity points downward.">
+    </a>
+    <figcaption><a href="https://doi.org/10.1016/j.ijft.2026.101669">Figure 1 · Daaboul et al. (2026)</a></figcaption>
+  </figure>
   <details class="interactive-study heat-viewer" id="enclosure-case" open>
     <summary>Explore the enclosure geometry</summary>
     <div class="research-demo">

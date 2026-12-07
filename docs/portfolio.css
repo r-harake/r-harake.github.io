@@ -159,18 +159,24 @@
 
 /* One wide research figure, with both synchronized views on the same frame. */
 .research-pair > .study { grid-column: 1 / -1; min-width: 0; }
-#research .section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 32rem);
-  align-items: end;
-  gap: 1rem clamp(1.5rem, 4vw, 4rem);
-  margin-bottom: clamp(1.5rem, 2.5vw, 2.4rem);
+#research .section-head { margin-bottom: clamp(1.5rem, 2.5vw, 2.4rem); }
+.enclosure-study {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(1.4rem, 2.5vw, 2.15rem);
 }
-#research .section-head .aside-copy {
-  max-width: 49ch;
-  font-size: clamp(1.13rem, 1rem + .48vw, 1.37rem);
-  line-height: 1.5;
+.enclosure-study > .eyebrow { margin-top: 0; }
+.enclosure-figure {
+  width: min(100%, 615px);
+  margin: 1.25rem 0;
 }
+.enclosure-figure > a { display: block; cursor: zoom-in; }
+.enclosure-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(1) brightness(.82) contrast(1.95);
+}
+.enclosure-figure figcaption { margin-top: .45rem; font-size: .98rem; color: var(--muted); }
 .wing-intro {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr);
@@ -260,7 +266,6 @@
 .wing-dialog .wing-stage { border: 0; }
 .wing-dialog .vorticity-bar { position: sticky; top: 0; z-index: 1; }
 @media (max-width: 50rem) {
-  #research .section-head { grid-template-columns: 1fr; }
   .wing-intro {
     grid-template-columns: minmax(0, .62fr) minmax(0, 1fr);
     grid-template-areas: "specimen heading" "abstract abstract";
@@ -478,23 +483,11 @@ html:has(.heat-dialog[open]) {overflow:hidden;}
 }
 .cutaway-link {
   display: block;
-  position: relative;
   border-radius: 3px;
   background: #b9aca1;
   cursor: zoom-in;
 }
 .cutaway-link:focus-visible { outline: 3px solid #9d5027; outline-offset: 4px; }
-.cutaway-link span {
-  position: absolute;
-  bottom: .65rem;
-  right: .65rem;
-  padding: .32rem .65rem;
-  border-radius: 2px;
-  background: #10282c;
-  color: #fff;
-  font: 500 .94rem/1.4 var(--sans);
-}
-.cutaway-link:hover span, .cutaway-link:focus-visible span { text-decoration: underline; }
 #composite-valve .project-visual {
   width: min(100%, 32rem);
 }
