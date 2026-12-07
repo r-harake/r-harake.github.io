@@ -1,0 +1,65 @@
+name: Verify portfolio research layout
+on:
+  push:
+    branches:
+      - qa/research-spray-bay-layout
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the rendered layouts in Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          runner_dir=$(mktemp -d)
+          npm install --prefix "$runner_dir" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          python3 -m http.server 4371 --bind 127.0.0.1 --directory docs >"$runner_dir/server.log" 2>&1 &
+          trap 'kill $!' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4371/ --output /dev/null && break || sleep .25; done
+          NODE_PATH="$runner_dir/node_modules" node <<'JS'
+          const {chromium} = require('playwright-core');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch({channel: 'chrome', headless: true});
+            try {
+              for (const width of [320, 390, 768, 1024, 1440]) {
+                const page = await browser.newPage({viewport:{width,height:900}});
+                await page.goto('http://127.0.0.1:4371/', {waitUntil: 'domcontentloaded'});
+                await page.locator('.wing-specimen').scrollIntoViewIfNeeded();
+                await page.locator('.wing-specimen img').evaluate(img=>img.decode());
+                await page.evaluate(()=>document.fonts.ready);
+                const g = await page.evaluate(()=>{
+                  const box = s=>document.querySelector(s).getBoundingClientRect().toJSON();
+                  return {
+                    width:innerWidth, docWidth:document.documentElement.scrollWidth, photo:box('.wing-specimen img'),
+                    intro:box('.wing-intro'), body:box('.wing-intro > p'),
+                    size:parseFloat(getComputedStyle(document.querySelector('.wing-intro > p')).fontSize),
+                    gap:box('.vorticity-viewer').top-box('.wing-intro').bottom,
+                    oldPanels:document.querySelectorAll('.cutaway-pair,.cutaway-detail').length
+                  };
+                });
+                const ratio=g.photo.width/g.photo.height;
+                assert(g.photo.height<390 && g.photo.width>100);
+                assert(Math.abs(ratio-(width<=512?2.35:1.5))<.02);
+                assert(g.size>=18 && g.intro.height<760 && g.intro.height>100);
+                assert(g.gap>=0 && g.gap<44 && g.docWidth<=width+1 && !g.oldPanels);
+                console.log(width, JSON.stringify({photo:[g.photo.width,g.photo.height],body:g.size,intro:g.intro.height,viewerGap:g.gap}));
+                const img=page.locator('.cutaway-link img');
+                await img.scrollIntoViewIfNeeded();
+                const info=await img.evaluate(async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight,i.getBoundingClientRect().width,i.currentSrc];});
+                assert.deepEqual(info.slice(0,2),[1536,1024]); assert(info[2]>width*.39);
+                await page.locator('.cutaway-link').focus();
+                await page.keyboard.press('Enter');
+                await page.waitForURL('**/agricultural-spray-cutaway.jpg');
+                assert.equal(page.url(),info[3]);
+                await page.close();
+              }
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
