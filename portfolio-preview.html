@@ -520,17 +520,51 @@ button,input { font-family:inherit; }
 
 /* One wide research figure, with both synchronized views on the same frame. */
 .research-pair > .study { grid-column: 1 / -1; min-width: 0; }
+#research .section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 32rem);
+  align-items: end;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  margin-bottom: clamp(1.5rem, 2.5vw, 2.4rem);
+}
+#research .section-head .aside-copy {
+  max-width: 49ch;
+  font-size: clamp(1.13rem, 1rem + .48vw, 1.37rem);
+  line-height: 1.5;
+}
 .wing-intro {
   display: grid;
-  grid-template-columns: clamp(4.5rem, 8vw, 7.5rem) minmax(0, .85fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: clamp(1rem, 2.7vw, 2.85rem);
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr);
+  grid-template-areas: "specimen heading" "specimen abstract";
+  align-items: start;
+  column-gap: clamp(1.4rem, 3.6vw, 3.6rem);
+  row-gap: .75rem;
 }
-.wing-specimen img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 66% 42%; border-radius: 3px; }
-.wing-heading .eyebrow { margin: 0 0 .65rem; }
-.wing-heading h3 { font-size: clamp(1.9rem, 3.1vw, 3.3rem); line-height: 1.05; text-wrap: balance; }
-.wing-intro > p { margin: 0; color: var(--muted); }
-.thesis-study .vorticity-viewer { margin-top: clamp(1rem, 2.6vw, 2.2rem); }
+.wing-specimen { grid-area: specimen; align-self: center; min-width: 0; }
+.wing-specimen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 3px;
+}
+.wing-heading { grid-area: heading; align-self: end; }
+.wing-heading .eyebrow { margin: 0 0 .4rem; font-size: .9rem; }
+.wing-heading h3 {
+  max-width: 26ch;
+  font-size: clamp(2rem, 3.12vw, 3.35rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.wing-intro > p {
+  grid-area: abstract;
+  max-width: 61ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.18rem, 1.04rem + .43vw, 1.43rem);
+  line-height: 1.52;
+}
+.thesis-study .vorticity-viewer { margin-top: clamp(1.2rem, 2.2vw, 2rem); }
 .wing-stage {
   overflow: hidden;
   border: 1px solid #31494c;
@@ -586,10 +620,26 @@ button,input { font-family:inherit; }
 .wing-dialog::backdrop { background: rgb(4 16 20 / 88%); }
 .wing-dialog .wing-stage { border: 0; }
 .wing-dialog .vorticity-bar { position: sticky; top: 0; z-index: 1; }
-@media (max-width: 800px) {
-  .wing-intro { grid-template-columns: clamp(3.6rem, 10vw, 5rem) 1fr; gap: .9rem 1rem; }
-  .wing-intro > p { grid-column: 1 / -1; }
-  .wing-heading .eyebrow { margin: 0 0 .25rem; }
+@media (max-width: 50rem) {
+  #research .section-head { grid-template-columns: 1fr; }
+  .wing-intro {
+    grid-template-columns: minmax(0, .62fr) minmax(0, 1fr);
+    grid-template-areas: "specimen heading" "abstract abstract";
+    gap: 1rem clamp(1rem, 3vw, 1.65rem);
+  }
+  .wing-heading { align-self: center; }
+}
+@media (max-width: 32rem) {
+  .wing-intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "specimen" "abstract";
+    gap: .8rem;
+  }
+  .wing-specimen img {
+    aspect-ratio: 2.35;
+    object-fit: cover;
+    object-position: 62% 44%;
+  }
 }
 @media (max-width: 420px) {
   .wing-stage .vorticity-bar { padding: .37rem .45rem; gap: .15rem .3rem; }
