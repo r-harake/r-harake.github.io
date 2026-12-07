@@ -466,47 +466,35 @@ html:has(.heat-dialog[open]) {overflow:hidden;}
 }
 
 #agricultural-uav {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: clamp(1.25rem, 2.8vw, 2.3rem);
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.48fr);
+  gap: clamp(1.4rem, 3.8vw, 4rem);
+  align-items: center;
 }
-#agricultural-uav .project-story { order: -1; align-self: stretch; }
-.cutaway-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(.5rem, 1vw, .9rem);
+#agricultural-uav .project-story { min-width: 0; }
+#agricultural-uav .project-story > p:not(.eyebrow) {
+  max-width: 47ch;
+  font-size: clamp(1.18rem, 1.04rem + .43vw, 1.43rem);
+  line-height: 1.52;
 }
-.cutaway-overview, .cutaway-detail {
+.cutaway-link {
+  display: block;
   position: relative;
-  overflow: hidden;
   border-radius: 3px;
-  background: #dedbd6;
+  background: #b9aca1;
+  cursor: zoom-in;
 }
-.cutaway-overview { aspect-ratio: 1400 / 953; }
-.cutaway-detail { aspect-ratio: 401 / 273; }
-/* Both panels use the same image. The box registers the actual 401 × 273 crop. */
-.cutaway-overview::after {
-  content: "";
+.cutaway-link:focus-visible { outline: 3px solid #9d5027; outline-offset: 4px; }
+.cutaway-link span {
   position: absolute;
-  left: 38.1429%;
-  top: 34.5226%;
-  width: 28.6429%;
-  height: 28.6464%;
-  border: 1px solid #433e35;
-  box-shadow: 0 0 0 1px #faf5e8b3;
-  box-sizing: border-box;
-  pointer-events: none;
+  bottom: .65rem;
+  right: .65rem;
+  padding: .32rem .65rem;
+  border-radius: 2px;
+  background: #10282c;
+  color: #fff;
+  font: 500 .94rem/1.4 var(--sans);
 }
-#agricultural-uav .cutaway-detail img {
-  position: absolute;
-  width: 349.1272%;
-  max-width: none;
-  height: auto;
-  left: -133.1671%;
-  top: -120.5128%;
-  border-radius: 0;
-}
+.cutaway-link:hover span, .cutaway-link:focus-visible span { text-decoration: underline; }
 #composite-valve .project-visual {
   width: min(100%, 32rem);
 }
@@ -518,16 +506,14 @@ html:has(.heat-dialog[open]) {overflow:hidden;}
 }
 @media (min-width: 761px) {
   #wildfire-uav { grid-template-columns: minmax(0,1.34fr) minmax(0,.86fr); }
-  #agricultural-uav .project-story, .piero-intro {
+  .piero-intro {
     display: grid;
     grid-template-columns: minmax(0,.85fr) minmax(0,1fr);
     column-gap: clamp(2rem,6vw,5rem);
     align-items: start;
   }
-  #agricultural-uav .project-story :is(.eyebrow,h3),
   .piero-intro :is(.eyebrow,h3),
   .piero-intro > p:last-child { grid-column: 1; }
-  #agricultural-uav .project-story > p:not(.eyebrow),
   .piero-intro > p:nth-of-type(2) {
     grid-column: 2;
     grid-row: 1 / span 3;
@@ -536,9 +522,6 @@ html:has(.heat-dialog[open]) {overflow:hidden;}
 }
 @media (max-width: 760px) {
   #wildfire-uav .project-story { order: 0; }
-}
-@media (max-width: 580px) {
-  .cutaway-pair { grid-template-columns: 1fr; }
 }
 
 .piero-design { display: block; }
