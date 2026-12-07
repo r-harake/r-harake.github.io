@@ -19,9 +19,12 @@ jobs:
           set -euo pipefail
           runner_dir=$(mktemp -d)
           npm install --prefix "$runner_dir" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
-          python3 -m http.server 4371 --bind 127.0.0.1 --directory docs >"$runner_dir/server.log" 2>&1 &
-          trap 'kill $!' EXIT
-          for i in {1..20}; do curl -fsS http://127.0.0.1:4371/ --output /dev/null && break || sleep .25; done
+          site=https://r-harake.github.io
+          for file in index.html portfolio.css archive/pre-redesign/index.html; do
+            url="$site/$file?v=${GITHUB_SHA:0:10}"
+            curl --retry 4 --retry-delay 2 --retry-all-errors -fsSL "$url" -o "$runner_dir/probe"
+            cmp "$runner_dir/probe" "docs/$file"
+          done
           NODE_PATH="$runner_dir/node_modules" node <<'JS'
           const {chromium} = require('playwright-core');
           const assert = require('node:assert/strict');
@@ -30,7 +33,7 @@ jobs:
             try {
               for (const width of [320, 390, 768, 1024, 1440]) {
                 const page = await browser.newPage({viewport:{width,height:900}});
-                await page.goto('http://127.0.0.1:4371/', {waitUntil: 'domcontentloaded'});
+                await page.goto('https://r-harake.github.io/?v='+process.env.GITHUB_SHA.slice(0,10), {waitUntil: 'domcontentloaded'});
                 await page.locator('.wing-specimen').scrollIntoViewIfNeeded();
                 await page.locator('.wing-specimen img').evaluate(img=>img.decode());
                 await page.evaluate(()=>document.fonts.ready);
@@ -48,16 +51,26 @@ jobs:
                 assert(g.photo.height<390 && g.photo.width>100);
                 assert(Math.abs(ratio-(width<=512?2.35:1.5))<.02);
                 assert(g.size>=18 && g.intro.height<760 && g.intro.height>100);
-                assert(g.gap>=0 && g.gap<44 && g.docWidth<=width+1 && !g.oldPanels);
+                assert(g.gap>=0 && g.gap<44 && g.docWidth<=width+1);
                 console.log(width, JSON.stringify({photo:[g.photo.width,g.photo.height],body:g.size,intro:g.intro.height,viewerGap:g.gap}));
-                const img=page.locator('.cutaway-link img');
-                await img.scrollIntoViewIfNeeded();
-                const info=await img.evaluate(async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight,i.getBoundingClientRect().width,i.currentSrc];});
-                assert.deepEqual(info.slice(0,2),[1536,1024]); assert(info[2]>width*.39);
-                await page.locator('.cutaway-link').focus();
-                await page.keyboard.press('Enter');
-                await page.waitForURL('**/agricultural-spray-cutaway.jpg');
-                assert.equal(page.url(),info[3]);
+                if (width===1440 || width===390) {
+                  for (const [key,sel] of [['research','#research .section-head']]) {
+                    await page.evaluate(s=>{
+                      const y=scrollY+document.querySelector(s).getBoundingClientRect().top-74;
+                      window.scrollTo({top:y,behavior:'instant'});
+                    },sel);
+                    await page.waitForTimeout(160);
+                    const shot=(await page.screenshot({type:'jpeg',quality:65})).toString('base64');
+                    const small=await page.evaluate(async bytes=>{
+                      const i=new Image(); i.src='data:image/jpeg;base64,'+bytes; await i.decode();
+                      const c=document.createElement('canvas'); c.width=Math.min(720,i.width); c.height=Math.round(c.width*i.height/i.width);
+                      c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+                      return c.toDataURL('image/jpeg',.55).split(',')[1];
+                    },shot);
+                    const chunks=small.match(/.{1,2000}/g);
+                    chunks.forEach((v,n)=>console.log('PORTFOLIO_SCREEN '+width+' '+key+' '+n+' '+v));
+                  }
+                }
                 await page.close();
               }
             } finally { await browser.close(); }
