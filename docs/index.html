@@ -11,7 +11,7 @@
 <script defer src="interaction.js?v=029e26318e24"></script>
 <link rel="stylesheet" href="wing.css?v=90fd476ab63b">
 <link rel="stylesheet" href="projects.css?v=ff3d112b3acb">
-<script defer src="wing.js?v=80e47a8ea930"></script>
+<script defer src="wing.js?v=c927da24b96c"></script>
 <link rel="stylesheet" href="portfolio.css?v=9d66fcbf8876">
 </head>
 <body>
@@ -40,7 +40,7 @@
       <output for="aero-mach" id="aero-mach-out">Mach 0.729</output>
       <button type="button" id="aero-motion">Pause flow</button>
     </div>
-    <input id="aero-mach" type="range" min="0" max="9" step="1" value="3" aria-valuetext="Mach 0.729">
+    <input id="aero-mach" type="range" min="0" max="1.5" step="0.001" value="0.729" aria-valuetext="Mach 0.729">
     <div class="aero-ends" aria-hidden="true"><span>Still air</span><span>Mach 1.5</span></div>
   </div>
   <div class="aero-stage">
@@ -56,18 +56,19 @@
         <label>Wing angle <select id="aero-alpha"><option value="-2">−2°</option><option value="0">0°</option><option value="2.31" selected>2.31°</option><option value="5">5°</option><option value="8">8°</option></select></label>
         <label>Color shows <select id="aero-quantity"><option value="speed">Air speed</option><option value="pressure">Pressure coefficient</option></select></label>
       </div>
-      <p>Mach 1 is the local speed of sound. Each slider stop selects a separate flow field. The moving trails follow the calculated air velocity. The view widens when the bow shock stands farther ahead of the nose.</p>
-      <p>At Mach 0.729 and 2.31°, the field comes from NASA’s WIND calculation. The other moving-air cases were computed separately for this viewer using two-dimensional SU2 Euler simulations. They omit viscosity and boundary-layer separation.</p>
+      <p>Mach 1 is the local speed of sound. Between computed speeds, the viewer interpolates air speed, pressure and flow direction. Shock positions at those speeds are estimates. The moving trails follow the calculated air velocity. The view widens when the bow shock stands farther ahead of the nose.</p>
+      <p>At Mach 0.729 and 2.31°, the field comes from NASA’s WIND calculation. The other reference fields were computed separately for this viewer using two-dimensional SU2 Euler simulations. They omit viscosity and boundary-layer separation.</p>
       <p class="aero-sources"><a href="https://www.grc.nasa.gov/WWW/wind/valid/raetaf/raetaf01/raetaf01.html">NASA reference case</a> · <a href="https://github.com/su2code/TestCases/tree/master/rans/rae2822">RAE 2822 mesh</a> · <a href="https://www.grc.nasa.gov/www/k-12/airplane/normal.html">NASA shock relations</a></p>
     </details>
   </div>
   <button id="aero-retry" type="button" hidden>Reload the airfoil viewer</button>
   <template id="aero-solutions">
-    <img data-angle="-2" src="assets/rae-flow--2.png" alt="">
-    <img data-angle="0" src="assets/rae-flow-0.png" alt="">
-    <img data-angle="2.31" src="assets/rae-flow-2p31.png" alt="">
-    <img data-angle="5" src="assets/rae-flow-5.png" alt="">
-    <img data-angle="8" src="assets/rae-flow-8.png" alt="">
+    <img data-registration src="assets/rae-flow-registration.png?v=60fea6daf41e" alt="">
+    <img data-angle="-2" src="assets/rae-flow--2.png?v=0bcc6c5a7c88" alt="">
+    <img data-angle="0" src="assets/rae-flow-0.png?v=aa5b73422701" alt="">
+    <img data-angle="2.31" src="assets/rae-flow-2p31.png?v=9bcc7cb19e09" alt="">
+    <img data-angle="5" src="assets/rae-flow-5.png?v=d944c6abf1a9" alt="">
+    <img data-angle="8" src="assets/rae-flow-8.png?v=48168cfaca8e" alt="">
   </template>
 </figure>
 
