@@ -56,31 +56,6 @@
   .has-portfolio-nav .mast nav a:focus-visible { outline-offset:-2px; }
 }
 
-/* Pressure, its scale and the flow controls share the same horizontal axes. */
-.aero-demo .aero-stage { margin-bottom:.35rem; }
-.aero-demo .aero-scale {
-  grid-template-columns:minmax(0,1fr); gap:0; margin:0;
-  font:500 .78rem/1.25 var(--sans,system-ui,sans-serif);
-}
-.aero-demo .aero-scale > span { color:#cbdad6; }
-.aero-demo .aero-ramp { margin:.18rem 0 .22rem; height:.35rem; border-radius:1px; }
-.aero-demo .aero-ticks { font:.74rem/1.25 ui-monospace,monospace; }
-.aero-demo .aero-variables {
-  margin:.55rem 0 0; padding:.55rem 0 .1rem;
-  border-color:#456064;
-  gap:clamp(.7rem,2.25vw,2rem);
-}
-.aero-demo .aero-variables label { align-items:baseline; gap:.1rem .28rem; min-width:0; }
-.aero-demo .aero-variables output { font-variant-numeric:tabular-nums; color:var(--gold,#ecb78b); }
-.aero-demo .aero-variables input { min-width:0; min-height:1.75rem; accent-color:var(--gold,#ecb78b); }
-.aero-demo .aero-variables input:focus-visible { outline:2px solid var(--gold,#ecb78b); outline-offset:1px; }
-.aero-demo .aero-tools { padding:.2rem 0 0; }
-.aero-demo .aero-tools button { border-color:#577072; }
-.aero-demo .aero-tools button:hover:not(:disabled) { border-color:var(--gold,#ecb78b); }
-@media (pointer:coarse) {
-  .aero-demo .aero-variables input, .aero-demo .aero-tools button { min-height:2.75rem; }
-}
-
 .publication-years { border-bottom:1px solid var(--line); }
 .publication-year {
   display:grid;
