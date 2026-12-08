@@ -4,10 +4,12 @@
   const canvas = document.querySelector('#aero-field');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx || typeof Path2D === 'undefined') return;
   const figure = canvas.closest('figure');
   const $ = id => figure.querySelector(id);
   const machInput = $('#aero-mach'), alphaInput = $('#aero-alpha');
+  const hint = $('#aero-probe'), pressure = $('#aero-pressure');
+  const dyeButton = $('#aero-dye'), unpinButton = $('#aero-unpin');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const field = document.createElement('canvas');
   field.width = 480; field.height = 240;
@@ -24,8 +26,11 @@
   let probe = null, width = 1, height = 1;
   const radius = .032; // Chord lengths.
   const reach = 5 * radius;
-  let cylinder = null, probeDirty = false;
-  let nearbyPaths = [];
+  let cylinder = null, probeDirty = false, pinned = false;
+  let smokePaths = [], nearbyPaths = [], pulses = [], lastSource = null;
+  const smokePeriod = .72, smokeLength = .42, pulseLength = .14;
+  const smokeColors = ['rgba(245,254,248,0)', 'rgba(245,254,248,.43)', 'rgba(255,255,248,.91)'];
+  const dyeColors = ['rgba(121,23,86,0)', 'rgba(150,27,99,.78)', 'rgba(111,13,77,.98)'];
   const patch = document.createElement('canvas');
   const patchCtx = patch.getContext('2d');
   let patchX = 0, patchY = 0;
@@ -129,7 +134,6 @@
     for(let i=profile.length-1;i>=0;i--)ctx.lineTo(...screen(profile[i][0],profile[i][1]));
     ctx.closePath();ctx.fillStyle='#e9e8dd';ctx.fill();ctx.lineWidth=1.1;ctx.strokeStyle='#243841';ctx.stroke();
   }
-  let paths=[];
   function velocity(x,y) {
     const [u,v]=baseVelocity(x,y);
     return cylinder?aroundCylinder(x,y,u,v):[u,v];
@@ -138,25 +142,36 @@
     return solid(x,y) || (cylinder && Math.hypot(x-cylinder.x,y-cylinder.y)<radius);
   }
   function trace(x,y,endX) {
-    const line=[];
-    for(let i=0;i<430 && x<endX && !blocked(x,y);i++){
-      line.push([x,y]);
+    const points = [], guide = new Path2D();
+    let time = 0;
+    for(let i=0;i<480 && x<endX && !blocked(x,y);i++){
+      points.push({x,y,time});
+      if (i === 0) guide.moveTo(x,y);
+      else guide.lineTo(x,y);
       const local=cylinder && Math.hypot(x-cylinder.x,y-cylinder.y)<reach;
-      const step=local?radius/7:.018;
+      const step=local?radius/8:.013;
       const [u,v]=velocity(x,y);
-      const k=.5*step/Math.max(.015,Math.hypot(u,v));
+      const speed = Math.hypot(u,v);
+      if (speed < .012) break;
+      const k=.5*step/speed;
       const mx=x+k*u,my=y+k*v;
       if(blocked(mx,my)) break;
       const [um,vm]=velocity(mx,my);
-      const scale=step/Math.max(.015,Math.hypot(um,vm));
-      x+=scale*um; y+=scale*vm;
+      const midpointSpeed = Math.hypot(um,vm);
+      if (midpointSpeed < .012) break;
+      // Integrating travel time makes the tracer accelerate with the local flow.
+      const dt = step / midpointSpeed;
+      x += dt*um; y += dt*vm; time += dt;
     }
-    return line;
+    return {points, guide, duration: points.length ? points[points.length-1].time : 0};
   }
   function buildPaths() {
-    paths=[]; nearbyPaths=[];
+    smokePaths=[]; nearbyPaths=[];
     if(!mach)return;
-    for(let i=0;i<21;i++) paths.push(trace(-.65,(i-10)*.052,1.8));
+    for(let lane=-1;lane<=17;lane++){
+      const [x,y] = toBody(-.09,(lane+.4)/16);
+      smokePaths.push(trace(x,y,1.85));
+    }
     if(!cylinder)return;
     const {x,y,u,v}=cylinder;
     const speed=Math.max(.01,Math.hypot(u,v));
@@ -166,35 +181,73 @@
                              y+(-reach*v+offset*u)/speed,x+reach));
     }
   }
+  function sampleTrail(points, time) {
+    let lo = 0, hi = points.length-1;
+    while (hi-lo > 1) {
+      const mid = Math.floor((lo+hi)/2);
+      if (points[mid].time <= time) lo = mid;
+      else hi = mid;
+    }
+    const a = points[lo], b = points[hi];
+    const fraction = (time-a.time)/(b.time-a.time);
+    return {x:mix(a.x,b.x,fraction), y:mix(a.y,b.y,fraction), next:hi};
+  }
+  function drawTrail(path, headTime, length, colors) {
+    const start = Math.max(0, headTime-length), end = Math.min(headTime, path.duration);
+    if (end-start < .0001) return;
+    const tail = sampleTrail(path.points,start), head = sampleTrail(path.points,end);
+    const fade = ctx.createLinearGradient(tail.x,tail.y,head.x,head.y);
+    fade.addColorStop(0,colors[0]);
+    fade.addColorStop(.62,colors[1]);
+    fade.addColorStop(1,colors[2]);
+    ctx.strokeStyle = fade;
+    ctx.beginPath(); ctx.moveTo(tail.x,tail.y);
+    for(let i=tail.next;i<head.next;i++) ctx.lineTo(path.points[i].x,path.points[i].y);
+    ctx.lineTo(head.x,head.y); ctx.stroke();
+  }
+  function drawTracers() {
+    const sx=width/xrange, sy=height/yrange, [ox,oy]=screen(0,0);
+    ctx.save();
+    // Keep paths in chord coordinates so resizing and pitching preserve their geometry.
+    ctx.transform(sx*cosine,sy*sine,sx*sine,-sy*cosine,ox,oy);
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.lineWidth=.8/sx; ctx.strokeStyle='rgba(28,68,75,.19)';
+    for (const path of smokePaths) ctx.stroke(path.guide);
+    if (cylinder) {
+      const {x,y}=cylinder;
+      const fade=ctx.createRadialGradient(x,y,radius,x,y,reach);
+      fade.addColorStop(0,'rgba(20,59,67,.53)');
+      fade.addColorStop(1,'rgba(20,59,67,0)');
+      ctx.strokeStyle=fade;
+      for (const path of nearbyPaths) ctx.stroke(path.guide);
+    }
+    ctx.lineWidth=1.65/sx;
+    smokePaths.forEach((path,lane) => {
+      const offset = lane*.381966 + .16*Math.sin(lane*2.4);
+      const phase = (clock + offset*smokePeriod) % smokePeriod;
+      for (let head=phase; head < path.duration+smokeLength; head+=smokePeriod)
+        drawTrail(path,head,smokeLength,smokeColors);
+    });
+    for (const pulse of pulses) {
+      const age = clock-pulse.born;
+      // A release while paused displays its route until motion is resumed.
+      if (pulse.preview) {
+        ctx.strokeStyle='rgba(122,25,84,.59)'; ctx.lineWidth=1.3/sx;
+        for (const path of pulse.paths) ctx.stroke(path.guide);
+      } else {
+        ctx.lineWidth=2/sx;
+        for (const path of pulse.paths) drawTrail(path, age+.018, pulseLength, dyeColors);
+      }
+    }
+    ctx.restore();
+  }
   function paint() {
     ctx.drawImage(field,0,0,width,height);
     if(cylinder && mach) {
       const sx=width/field.width,sy=height/field.height;
       ctx.drawImage(patch,patchX*sx,patchY*sy,patch.width*sx,patch.height*sy);
-      const [cx,cy]=screen(cylinder.x,cylinder.y);
-      const fade=ctx.createRadialGradient(cx,cy,0,cx,cy,reach*width/xrange);
-      fade.addColorStop(0,'rgba(20,59,67,.55)');
-      fade.addColorStop(.55,'rgba(20,59,67,.42)');
-      fade.addColorStop(1,'rgba(20,59,67,0)');
-      ctx.strokeStyle=fade;ctx.lineWidth=1;
-      for(const line of nearbyPaths){
-        ctx.beginPath();
-        line.forEach(([x,y],i)=>{const [px,py]=screen(x,y);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
-        ctx.stroke();
-      }
     }
-    ctx.lineWidth=1.05;ctx.strokeStyle='rgba(26,58,70,.58)';
-    for(let i=0;i<paths.length;i++) {
-      const line=paths[i];
-      if(line.length<2)continue;
-      for(let k=0;k<4;k++){
-        const progress=(clock/5+i*.117+k*.25)%1;
-        const index=Math.floor(progress*(line.length-1));
-        ctx.beginPath();ctx.moveTo(...screen(...line[index]));
-        for(let n=index+1;n<=Math.min(line.length-1,index+2);n++)ctx.lineTo(...screen(...line[n]));
-        ctx.stroke();
-      }
-    }
+    if (mach) drawTracers();
     outline();
     if(cylinder){
       ctx.beginPath();ctx.arc(...screen(cylinder.x,cylinder.y),radius*width/xrange,0,Math.PI*2);
@@ -214,13 +267,62 @@
     }
     return false;
   }
+  function showHint(message) {
+    if (hint.textContent !== message) hint.textContent = message;
+  }
+  function isUpstream([x,y]) {
+    const {x:cx,y:cy,u,v} = cylinder;
+    return !blocked(x,y) && (cx-x)*u+(cy-y)*v > radius*Math.hypot(u,v);
+  }
+  function upstreamSource() {
+    // Backtrack the incoming streamline so the one-button pulse aims at the cylinder.
+    let {x,y} = cylinder;
+    for (let i=0;i<32;i++) {
+      const [u,v]=baseVelocity(x,y);
+      const step = .012/Math.max(.012,Math.hypot(u,v));
+      const nx = x-u*step, ny = y-v*step;
+      if (solid(nx,ny)) break;
+      x=nx; y=ny;
+    }
+    return [x,y];
+  }
+  function releaseDye(source) {
+    if (probeDirty) updateProbe();
+    if (!pinned || !cylinder) return;
+    if (!mach) { showHint('Increase Mach to carry dye downstream.'); return; }
+    if (!source) source = lastSource && isUpstream(lastSource) ? lastSource : upstreamSource();
+    if (!isUpstream(source)) {
+      showHint('Choose a point in the flow upstream of the cylinder.');
+      return;
+    }
+    const [x,y] = source, [u,v] = velocity(x,y);
+    const speed = Math.max(.012,Math.hypot(u,v));
+    const paths = [];
+    for (const fraction of [-.9,-.45,0,.45,.9]) {
+      const offset = fraction*radius/speed;
+      const path = trace(x-v*offset, y+u*offset, 1.85);
+      if (path.duration>0) paths.push(path);
+    }
+    if (!paths.length) { showHint('Choose a dye source clear of the airfoil.'); return; }
+    lastSource = source;
+    const duration = Math.max(...paths.map(path=>path.duration)) + pulseLength;
+    if (!playing) pulses=pulses.filter(pulse=>!pulse.preview);
+    if (pulses.length===4) pulses.shift();
+    pulses.push({born:clock, paths, duration, preview:!playing});
+    showHint(playing ? 'Dye released. Tap upstream for another pulse.' : 'Dye path shown. Play traces to follow the pulse.');
+    schedule();
+  }
   function updateProbe() {
     probeDirty=false;
     cylinder=null;
-    let message='Move or tap in the flow to place a small cylinder.';
+    let message='Click or tap the flow to pin a cylinder.';
+    let reading='';
     if(probe){
       const [x,y]=toBody(...probe);
-      if(overlapsFoil(x,y)) message='Move the cylinder clear of the airfoil.';
+      if(overlapsFoil(x,y)) {
+        pinned=false;
+        message='Place the cylinder clear of the airfoil.';
+      }
       else {
         const [u,v]=baseVelocity(x,y);
         cylinder={x,y,u,v};
@@ -228,19 +330,30 @@
           updatePatch();
           const speed=Math.max(.001,Math.hypot(u,v));
           const front=cylinderPressure(x-radius*u/speed,y-radius*v/speed);
-          message='Upstream face · estimated Cp '+front.toFixed(2);
-        }else message='Still air · Cp undefined';
+          reading='Upstream face · estimated Cp '+front.toFixed(2);
+        }else reading='Still air · Cp undefined';
       }
     }
-    $('#aero-probe').textContent=message;
+    if (pinned) message = mach ? 'Cylinder pinned. Tap upstream to release dye.' : 'Cylinder pinned. Increase Mach to release dye.';
+    showHint(message);
+    pressure.textContent=reading;
+    dyeButton.hidden = unpinButton.hidden = !pinned;
+    dyeButton.disabled = !mach;
     buildPaths();
+  }
+  function placeCylinder(position) {
+    probe = position;
+    pulses = [];
+    probeDirty = true;
+    schedule();
   }
   function frame(now){
     request=0;
     if(!visible||document.hidden)return;
     if(playing && mach){
-      clock+=Math.min(.05,(now-(last||now))/1000)*mach/.729;
+      clock+=Math.min(.05,(now-(last||now))/1000)*.50*mach/.729;
       last=now;
+      if (pulses.length) pulses=pulses.filter(pulse=>clock-pulse.born < pulse.duration);
     }
     if(probeDirty) updateProbe();
     paint(); if(playing && mach) schedule();
@@ -252,6 +365,7 @@
     blend=smooth((mach-.54)/(.729-.54));incidence=angle-2.31*blend;
     $('#aero-mach-out').value=mach.toFixed(3);$('#aero-alpha-out').value=angle.toFixed(2)+'°';
     $('#aero-motion').disabled=!mach;$('#aero-motion').textContent=!mach?'Still air':playing?'Pause traces':'Play traces';
+    pulses=[]; lastSource=null;
     updateRaster();probeDirty=true;schedule();
   }
   function resize(){
@@ -269,27 +383,55 @@
     $('#aero-fallback').hidden=true;canvas.hidden=false;figure.querySelector('.aero-interactive').hidden=false;
     controls();resize();
     machInput.addEventListener('input',controls);alphaInput.addEventListener('input',controls);
-    $('#aero-motion').addEventListener('click',()=>{playing=!playing;last=0;$('#aero-motion').textContent=playing?'Pause traces':'Play traces';schedule();});
-    reduced.addEventListener('change',()=>{playing=!reduced.matches;last=0;controls();});
-    function point(event){
-      const r=canvas.getBoundingClientRect();
-      probe=[clamp((event.clientX-r.left)/r.width,0,1),clamp((event.clientY-r.top)/r.height,0,1)];
-      probeDirty=true;schedule();
+    function setMotion(enabled) {
+      playing=enabled; last=0;
+      if (playing) for (const pulse of pulses) pulse.preview=false;
+      $('#aero-motion').textContent=!mach?'Still air':playing?'Pause traces':'Play traces';
+      if (pinned && mach) showHint('Cylinder pinned. Tap upstream to release dye.');
+      schedule();
     }
-    canvas.addEventListener('pointermove',point);canvas.addEventListener('pointerdown',point);
-    function clearProbe(){probe=null;probeDirty=true;schedule();}
-    canvas.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')clearProbe();});
-    canvas.addEventListener('pointercancel',clearProbe);
-    canvas.addEventListener('blur',clearProbe);
+    $('#aero-motion').addEventListener('click',()=>setMotion(!playing));
+    reduced.addEventListener('change',()=>setMotion(!reduced.matches));
+    function position(event) {
+      const r=canvas.getBoundingClientRect();
+      return [clamp((event.clientX-r.left)/r.width,0,1),clamp((event.clientY-r.top)/r.height,0,1)];
+    }
+    function unpin() { pinned=false; placeCylinder(null); }
+    function clearHover() { if (!pinned && probe) placeCylinder(null); }
+    function fitCylinder([x,y]) {
+      return [clamp(x,radius/xrange,1-radius/xrange),clamp(y,radius/yrange,1-radius/yrange)];
+    }
+    canvas.addEventListener('pointermove',event=>{
+      if (!pinned && event.isPrimary && event.pointerType!=='touch') placeCylinder(fitCylinder(position(event)));
+    });
+    // Native clicks commit a tap after release, allowing normal touch scrolling.
+    canvas.addEventListener('click',event=>{
+      const point=position(event);
+      if (pinned) releaseDye(toBody(...point));
+      else { pinned=true; placeCylinder(fitCylinder(point)); }
+    });
+    canvas.addEventListener('pointerleave',clearHover);
+    canvas.addEventListener('pointercancel',clearHover);
+    canvas.addEventListener('blur',clearHover);
+    dyeButton.addEventListener('click',()=>releaseDye());
+    unpinButton.addEventListener('click',()=>{unpin(); canvas.focus({preventScroll:true});});
     canvas.addEventListener('keydown',event=>{
-      if(event.key==='Escape'){clearProbe();return;}
+      if(event.key==='Escape'){unpin();return;}
+      if(event.key==='Enter' || event.key===' '){
+        event.preventDefault();
+        if (event.repeat) return;
+        if (pinned) releaseDye();
+        else { pinned=true; placeCylinder(probe || [.36,.3]); }
+        return;
+      }
       const steps={ArrowUp:[0,-.035],ArrowDown:[0,.035],ArrowLeft:[-.018,0],ArrowRight:[.018,0]};
       const step=steps[event.key];
       if(!step)return;
       event.preventDefault();
       const [x,y]=probe||[.36,.3];
-      probe=[clamp(x+step[0],0,1),clamp(y+step[1],0,1)];
-      probeDirty=true;schedule();
+      const next=fitCylinder([x+step[0],y+step[1]]);
+      if (pinned && overlapsFoil(...toBody(...next))) return;
+      placeCylinder(next);
     });
     new ResizeObserver(resize).observe(canvas.parentElement);
     new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=0;if(visible)schedule();}).observe(canvas);

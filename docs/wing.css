@@ -15,7 +15,17 @@
 .aero-variables label { display:grid; grid-template-columns:1fr auto; gap:.2rem .3rem; align-items:center; font:500 .88rem/1.25 var(--sans,system-ui,sans-serif); }
 .aero-variables output { color:#ffd1a3; font:.9rem/1.25 ui-monospace,monospace; }
 .aero-variables input { grid-column:1/-1; width:100%; margin:0; padding:0; accent-color:#f0b786; cursor:pointer; min-height:1.5rem; }
-.aero-tools { display:flex; align-items:center; justify-content:space-between; gap:.65rem; }
+.aero-tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem .75rem; }
+.aero-readout { flex:1 1 13rem; }
+.aero-demo .aero-readout span { display:block; font-size:.94rem; }
+.aero-demo #aero-pressure { color:#a8c5c2; font-size:.84rem; font-variant-numeric:tabular-nums; }
+.aero-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; }
+.aero-buttons button { cursor:pointer; }
+.aero-buttons button:focus-visible { outline:2px solid #fbc99a; outline-offset:2px; }
+#aero-dye::before {
+  content:""; display:inline-block; width:.52rem; height:.52rem; border-radius:50%;
+  margin-right:.38rem; background:#da86b2;
+}
 .aero-tools span,.aero-method { color:#c4d5d0; font-size:.84rem; line-height:1.4; }
 .aero-tools button { flex:none; color:#e6eee9; background:transparent; border:1px solid #718c8a; border-radius:3px; font:inherit; font-size:.84rem; padding:.4rem .7rem; min-height:2.5rem; }
 .aero-tools button:disabled { color:#a6bab7; border-color:#405755; cursor:default; }

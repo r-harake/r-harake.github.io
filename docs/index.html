@@ -9,9 +9,9 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css?v=d751179cb86b">
 <script defer src="interaction.js?v=029e26318e24"></script>
-<link rel="stylesheet" href="wing.css?v=37726ad6efa8">
+<link rel="stylesheet" href="wing.css?v=8618fd2d2faa">
 <link rel="stylesheet" href="projects.css?v=ff3d112b3acb">
-<script defer src="wing.js?v=7a74f856042d"></script>
+<script defer src="wing.js?v=3dbbaef83677"></script>
 <link rel="stylesheet" href="portfolio.css?v=dd130137796e">
 </head>
 <body>
@@ -34,11 +34,18 @@
       <div class="actions"><a class="button" href="#work">Explore my projects</a><a class="text-link" href="#contact">Contact me</a></div>
     </div>
 <figure class="aero-demo" aria-label="Interactive RAE 2822 airfoil pressure field">
-  <div class="aero-stage"><img id="aero-fallback" src="assets/rae-pressure.webp" width="650" height="325" alt="Two-dimensional pressure contours around the RAE 2822, with an abrupt pressure rise on the upper surface."><canvas id="aero-field" width="650" height="325" tabindex="0" aria-describedby="aero-probe" aria-label="RAE 2822 airfoil pressure field. Use the arrow keys to move the cylinder. Escape removes it." hidden></canvas></div>
+  <div class="aero-stage"><img id="aero-fallback" src="assets/rae-pressure.webp" width="650" height="325" alt="Two-dimensional pressure contours around the RAE 2822, with an abrupt pressure rise on the upper surface."><canvas id="aero-field" width="650" height="325" tabindex="0" aria-describedby="aero-probe aero-pressure" aria-label="RAE 2822 wind tunnel. Arrow keys move the cylinder. Enter pins it or releases dye. Escape removes it." hidden></canvas></div>
   <div class="aero-scale"><span>Pressure <i>C</i><sub>p</sub></span><div><div class="aero-ramp"></div><div class="aero-ticks"><span>−2</span><span>−1.5</span><span>−1</span><span>−0.5</span><span>0</span><span>+0.5</span><span>+1</span></div></div></div>
   <div class="aero-interactive" hidden>
     <div class="aero-variables"><label>Freestream Mach <output for="aero-mach" id="aero-mach-out">0.729</output><input id="aero-mach" type="range" min="0" max="1" step="0.001" value="0.729"></label><label>Angle of attack <output for="aero-alpha" id="aero-alpha-out">2.31°</output><input id="aero-alpha" type="range" min="-2" max="8" step="0.01" value="2.31"></label></div>
-    <div class="aero-tools"><span id="aero-probe">Move or tap in the flow to place a small cylinder.</span><button type="button" id="aero-motion">Pause traces</button></div>
+    <div class="aero-tools">
+      <div class="aero-readout"><span id="aero-probe" role="status">Click or tap the flow to pin a cylinder.</span><span id="aero-pressure"></span></div>
+      <div class="aero-buttons">
+        <button type="button" id="aero-dye" hidden>Release dye</button>
+        <button type="button" id="aero-unpin" aria-label="Unpin cylinder" hidden>Unpin</button>
+        <button type="button" id="aero-motion">Pause traces</button>
+      </div>
+    </div>
   </div>
 </figure>
 
